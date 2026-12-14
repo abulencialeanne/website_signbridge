@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>SignBridge</title>
+  <title>SignBridge – ASL to text and speech, in real time</title>
   <meta name="description" content="SignBridge translates American Sign Language to text and speech in real time, and turns typed or spoken replies back into ASL. Free on Android." />
   <meta name="theme-color" content="#c4eef8" />
-  <link rel="icon" type="image/svg+xml" href="Frame 4.svg" />
+  <link rel="icon" type="image/svg+xml" href="Frame%204.svg" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -468,6 +468,51 @@
       .footer-inner { text-align: center; align-items: center; }
       .to-top { right: 14px; bottom: 14px; width: 44px; height: 44px; }
     }
+
+    /* =====================================================
+       INTRO VIDEO
+       ===================================================== */
+    .video { background: var(--sky-2); padding-bottom: 48px; }
+    .video-intro { margin: -12px auto 32px; max-width: 34em; color: var(--muted); text-align: center; }
+    .video-frame {
+      position: relative; max-width: 900px; margin: 0 auto; aspect-ratio: 16 / 9;
+      border-radius: 22px; overflow: hidden; border: 6px solid #fff;
+      background: linear-gradient(135deg, #3fc24f, #33508c) center / cover no-repeat;
+      box-shadow: 0 24px 48px rgba(30, 70, 110, .28);
+    }
+    .video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .video-play {
+      position: absolute; inset: 0; width: 100%; height: 100%; border: 0; cursor: pointer;
+      background: rgba(15, 30, 60, .18); display: grid; place-items: center; transition: background .3s ease;
+    }
+    .video-play:hover { background: rgba(15, 30, 60, .04); }
+    .play-circle {
+      position: relative; width: 84px; height: 84px; border-radius: 50%; background: #fff;
+      display: grid; place-items: center; box-shadow: 0 10px 30px rgba(0, 0, 0, .3);
+      transition: transform .3s cubic-bezier(.3, 1.6, .5, 1);
+    }
+    .play-circle svg { width: 34px; height: 34px; color: var(--btn-navy); margin-left: 5px; }
+    .video-play:hover .play-circle { transform: scale(1.12); }
+    .video-frame video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+    .video-alt { text-align: center; margin: 16px 0 0; font-size: .92rem; }
+    .video-alt a { color: var(--brand-blue); text-decoration: underline; text-underline-offset: 3px; }
+    .video-badge {
+      position: absolute; right: 14px; bottom: 14px; background: rgba(0, 0, 0, .65); color: #fff;
+      font-size: .8rem; font-weight: 600; padding: 3px 10px; border-radius: 8px;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .play-circle::before {
+        content: ""; position: absolute; inset: 0; border-radius: 50%; border: 3px solid #fff;
+        animation: ring 2s ease-out infinite;
+      }
+      @keyframes ring { from { transform: scale(1); opacity: .9; } to { transform: scale(1.7); opacity: 0; } }
+    }
+    @media (max-width: 520px) {
+      .video-frame { border-width: 4px; border-radius: 16px; }
+      .play-circle { width: 62px; height: 62px; }
+      .play-circle svg { width: 26px; height: 26px; }
+      .video-intro { font-size: .95rem; }
+    }
   </style>
 </head>
 
@@ -480,7 +525,7 @@
       <nav class="nav" aria-label="Main">
         <a href="#top" class="logo" aria-label="SignBridge home">
           <!-- Logo file: keep it in the same folder as this page (Frame 4.svg) -->
-          <img class="logo-mark" src="Frame 4.svg" alt="" width="30" height="30" />
+          <img class="logo-mark" src="Frame%204.svg" alt="" width="30" height="30" />
           <span><span class="sign">Sign</span><span class="bridge">Bridge</span></span>
         </a>
 
@@ -584,6 +629,24 @@
         <div class="stat"><strong>566</strong><span>word signs recognized in real time</span></div>
       </div>
     </div>
+
+    <!-- ===== VIDEO ===== -->
+    <section class="video" id="video">
+      <div class="container">
+        <p class="eyebrow" style="text-align:center">Meet SignBridge</p>
+        <h2 style="text-align:center;margin-inline:auto">See SignBridge in action.</h2>
+        <p class="video-intro">A quick introduction to the app: how it translates ASL to text and speech, and how it turns replies back into sign.</p>
+
+        <div class="video-frame">
+          <!-- Video file must be in the same folder as this page and named signbridge_video.mp4 -->
+          <video controls preload="metadata" playsinline aria-label="SignBridge introduction video">
+            <source src="signbridge_video.mp4" type="video/mp4" />
+            Your browser can’t play this video. <a href="https://youtu.be/IgUdUgcoZ5Q">Watch it on YouTube</a>.
+          </video>
+        </div>
+        <p class="video-alt"><a href="https://youtu.be/IgUdUgcoZ5Q" target="_blank" rel="noopener">Can’t play it here? Watch on YouTube</a></p>
+      </div>
+    </section>
 
     <!-- ===== FEATURES ===== -->
     <section class="features" id="features">
@@ -864,7 +927,7 @@
     }), { threshold: .4 }).observe(pc);
 
     /* ---------- fade + slide in on scroll (cards staggered) ---------- */
-    const items = $$('.eyebrow, section:not(.cta-section) h2, .feature-card, .step, .who-card, .progress-card, .learn p.body, .levels, .cta');
+    const items = $$('.eyebrow, section:not(.cta-section) h2, .feature-card, .step, .who-card, .progress-card, .learn p.body, .levels, .cta, .video-intro, .video-frame');
     items.forEach(el => el.classList.add('reveal'));
     $$('.card-grid-2, .card-grid-3, .steps').forEach(g => [...g.children].forEach((el, i) => { el.dataset.d = i * 110; }));
     const revealIO = new IntersectionObserver((es, o) => es.forEach(e => {
