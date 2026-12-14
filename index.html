@@ -493,7 +493,7 @@
     }
     .play-circle svg { width: 34px; height: 34px; color: var(--btn-navy); margin-left: 5px; }
     .video-play:hover .play-circle { transform: scale(1.12); }
-    .video-frame video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+    .video-frame video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; }
     .video-alt { text-align: center; margin: 16px 0 0; font-size: .92rem; }
     .video-alt a { color: var(--brand-blue); text-decoration: underline; text-underline-offset: 3px; }
     .video-badge {
@@ -513,6 +513,35 @@
       .play-circle svg { width: 26px; height: 26px; }
       .video-intro { font-size: .95rem; }
     }
+
+    /* =====================================================
+       VIDEO SECTION: dark "cinema" look, chapters, button
+       ===================================================== */
+    .video { background: linear-gradient(180deg, #12255a 0%, #1d3d86 100%); padding: 72px 0 80px; }
+    .video .eyebrow { color: #8fd9f5; }
+    .video h2 { color: #fff; }
+    .video-intro { color: #c9dcf3; }
+    .video-frame {
+      border: 5px solid rgba(255, 255, 255, .16);
+      box-shadow: 0 30px 70px rgba(0, 0, 0, .45), 0 0 90px rgba(90, 165, 255, .28);
+    }
+    .video-alt a { color: #9fdcf2; }
+
+
+    @media (max-width: 520px) {
+      .video { padding: 52px 0 60px; }
+      .video-frame { border-width: 3px; }
+    }
+
+    /* centered play button: only the circle is clickable, the native controls stay usable */
+    .video-play { background: none; pointer-events: none; }
+    .video-play:hover { background: none; }
+    .video-play .play-circle { pointer-events: auto; cursor: pointer; }
+    .video-play:hover .play-circle { transform: none; }
+    .video-play .play-circle:hover { transform: scale(1.12); }
+    .video-frame.is-playing .video-play { opacity: 0; visibility: hidden; }
+    .video-play { transition: opacity .3s ease, visibility 0s; }
+    .video-frame.is-playing .video-play { transition: opacity .3s ease, visibility 0s .3s; }
   </style>
 </head>
 
@@ -620,6 +649,30 @@
       </div>
     </header>
 
+    <!-- ===== VIDEO ===== -->
+    <section class="video" id="video">
+      <div class="container">
+        <p class="eyebrow" style="text-align:center">Meet SignBridge</p>
+        <h2 style="text-align:center;margin-inline:auto">See SignBridge in action.</h2>
+        <p class="video-intro">A quick introduction to the app: how it translates ASL to text and speech, and how it turns replies back into sign.</p>
+
+        <div class="video-frame">
+          <!-- Files must be in the same folder as this page: signbridge_video.mp4 and poster.jpg -->
+          <video controls preload="metadata" playsinline poster="poster.png" aria-label="SignBridge introduction video">
+            <source src="signbridge_video.mp4" type="video/mp4" />
+            Your browser can’t play this video. <a href="https://youtu.be/IgUdUgcoZ5Q">Watch it on YouTube</a>.
+          </video>
+          <button class="video-play" type="button" aria-label="Play SignBridge introduction video">
+            <span class="play-circle">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+            </span>
+          </button>
+        </div>
+
+        <p class="video-alt"><a href="https://youtu.be/IgUdUgcoZ5Q" target="_blank" rel="noopener">Can’t play it here? Watch on YouTube</a></p>
+      </div>
+    </section>
+
     <!-- ===== STATS ===== -->
     <div class="stats" aria-label="Key numbers">
       <div class="container stats-grid">
@@ -629,24 +682,6 @@
         <div class="stat"><strong>566</strong><span>word signs recognized in real time</span></div>
       </div>
     </div>
-
-    <!-- ===== VIDEO ===== -->
-    <section class="video" id="video">
-      <div class="container">
-        <p class="eyebrow" style="text-align:center">Meet SignBridge</p>
-        <h2 style="text-align:center;margin-inline:auto">See SignBridge in action.</h2>
-        <p class="video-intro">A quick introduction to the app: how it translates ASL to text and speech, and how it turns replies back into sign.</p>
-
-        <div class="video-frame">
-          <!-- Video file must be in the same folder as this page and named signbridge_video.mp4 -->
-          <video controls preload="metadata" playsinline aria-label="SignBridge introduction video">
-            <source src="signbridge_video.mp4" type="video/mp4" />
-            Your browser can’t play this video. <a href="https://youtu.be/IgUdUgcoZ5Q">Watch it on YouTube</a>.
-          </video>
-        </div>
-        <p class="video-alt"><a href="https://youtu.be/IgUdUgcoZ5Q" target="_blank" rel="noopener">Can’t play it here? Watch on YouTube</a></p>
-      </div>
-    </section>
 
     <!-- ===== FEATURES ===== -->
     <section class="features" id="features">
@@ -882,6 +917,26 @@
     addEventListener('scroll', onScroll, { passive: true });
     onScroll();
     topBtn.addEventListener('click', () => scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }));
+
+    /* ---------- intro video: center play button + auto-pause when scrolled away ---------- */
+    const vid = $('.video-frame video'), vframe = $('.video-frame'), vplay = $('.video-play');
+    if (vid && vplay) {
+      const sync = () => vframe.classList.toggle('is-playing', !vid.paused && !vid.ended);
+      ['play', 'playing', 'pause', 'ended'].forEach(ev => vid.addEventListener(ev, sync));
+      // match the frame to the video's real shape so there are no black side bars
+      const fit = () => {
+        if (!vid.videoWidth) return;
+        const r = vid.videoWidth / vid.videoHeight;
+        vframe.style.aspectRatio = vid.videoWidth + ' / ' + vid.videoHeight;
+        if (r < 1) vframe.style.maxWidth = Math.min(900, innerHeight * 0.8 * r) + 'px'; // tall (phone-style) video
+      };
+      vid.addEventListener('loadedmetadata', fit);
+      if (vid.readyState >= 1) fit();
+      vplay.addEventListener('click', () => { const p = vid.play(); if (p && p.catch) p.catch(() => {}); });
+      new IntersectionObserver(es => es.forEach(e => {
+        if (e.intersectionRatio < 0.25 && !vid.paused) vid.pause();
+      }), { threshold: [0, 0.25, 0.5] }).observe(vframe);
+    }
 
     if (reduce) return; // everything below is motion
 
