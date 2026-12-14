@@ -542,6 +542,77 @@
     .video-frame.is-playing .video-play { opacity: 0; visibility: hidden; }
     .video-play { transition: opacity .3s ease, visibility 0s; }
     .video-frame.is-playing .video-play { transition: opacity .3s ease, visibility 0s .3s; }
+
+    /* =====================================================
+       DESIGN ADDITIONS: waves, laptop frame, hero button, navy footer, glass stats
+       ===================================================== */
+
+    /* 1. wave dividers around the video section */
+    .video { position: relative; padding: 120px 0 120px; }
+    .wave { position: absolute; left: 0; width: 100%; line-height: 0; pointer-events: none; }
+    .wave svg { display: block; width: 100%; height: 64px; }
+    .wave-top { top: -1px; }
+    .wave-bottom { bottom: -1px; }
+
+    /* 2 + 3. laptop frame that zooms in as you scroll (--zs / --zo are set by JS) */
+    .laptop {
+      max-width: 940px; margin: 0 auto;
+      transform: scale(var(--zs, 1)); opacity: var(--zo, 1); transform-origin: center top;
+    }
+    .laptop-screen {
+      position: relative; background: #0b0d12; border: 2px solid #2b3140;
+      border-radius: 20px 20px 8px 8px; padding: 16px 16px 20px;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, .45), 0 0 90px rgba(90, 165, 255, .28);
+    }
+    .laptop-screen::before {
+      content: ""; position: absolute; top: 6px; left: 50%; width: 6px; height: 6px;
+      margin-left: -3px; border-radius: 50%; background: #2b3140;
+    }
+    .laptop .video-frame { max-width: none; border: 0; border-radius: 6px; box-shadow: none; }
+    .laptop-base {
+      position: relative; height: 16px; width: 112%; margin: 0 0 0 -6%;
+      background: linear-gradient(180deg, #d5dbe5, #98a3b5); border-radius: 0 0 22px 22px;
+      box-shadow: 0 14px 24px rgba(0, 0, 0, .35);
+    }
+    .laptop-base::after {
+      content: ""; position: absolute; top: 0; left: 50%; width: 16%; height: 6px; margin-left: -8%;
+      background: #8792a6; border-radius: 0 0 10px 10px;
+    }
+
+    /* 4. outlined "Watch the video" button in the hero */
+    .hero-actions { margin: 0 0 26px; }
+    .btn-outline { color: var(--brand-blue); background: transparent; border: 2px solid var(--brand-blue); padding: 10px 22px; }
+    .btn-outline:hover { background: var(--brand-blue); color: #fff; }
+    .btn-outline svg { width: 20px; height: 20px; }
+    .btn-outline:hover svg { animation: none; }
+    @media (prefers-reduced-motion: no-preference) {
+      .hero-actions { animation: rise .7s .15s ease both; }
+    }
+
+    /* 5. navy footer */
+    footer { background: #12255a; color: #fff; }
+    .footer-inner span:last-child { color: #b9cbe6; }
+
+    /* 6. glass stat cards */
+    .stats { padding: 40px 0; }
+    .stat {
+      background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .28);
+      border-radius: 18px; padding: 22px 14px;
+      -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+      transition: transform .3s cubic-bezier(.2, .8, .2, 1), background .3s ease, box-shadow .3s ease;
+    }
+    .stat:hover { transform: translateY(-6px); background: rgba(255, 255, 255, .2); box-shadow: 0 14px 28px rgba(10, 30, 70, .3); }
+
+    @media (max-width: 900px) { .hero-actions { display: flex; justify-content: center; } }
+    @media (max-width: 520px) {
+      .video { padding: 84px 0 88px; }
+      .wave svg { height: 40px; }
+      .laptop-screen { padding: 7px; border-radius: 12px 12px 6px 6px; border-width: 1px; }
+      .laptop-screen::before, .laptop-base { display: none; }
+      .stats { padding: 28px 0; }
+      .stat { padding: 16px 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .stat, .laptop { transition: none; } }
   </style>
 </head>
 
@@ -588,6 +659,12 @@
           <p class="lead">
             SignBridge translates American Sign Language to text and speech in real time — and turns typed or spoken replies back into ASL. Free, on your Android phone, anytime an interpreter isn’t around.
           </p>
+          <div class="hero-actions">
+            <a class="btn btn-outline" href="#video">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+              Watch the video
+            </a>
+          </div>
           <ul class="checks">
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg>Free to use</li>
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg>Android 8.0</li>
@@ -651,15 +728,20 @@
 
     <!-- ===== VIDEO ===== -->
     <section class="video" id="video">
+      <div class="wave wave-top" aria-hidden="true">
+        <svg viewBox="0 0 1440 80" preserveAspectRatio="none"><path d="M0 0H1440V28C1240 86 1010 6 760 38C510 70 250 8 0 52Z" fill="#e9f8fc" /></svg>
+      </div>
       <div class="container">
-        <p class="eyebrow" style="text-align:center">Meet SignBridge</p>
-        <h2 style="text-align:center;margin-inline:auto">See SignBridge in action.</h2>
-        <p class="video-intro">A quick introduction to the app: how it translates ASL to text and speech, and how it turns replies back into sign.</p>
+        <p class="eyebrow" style="text-align:center">Our story, in under two minutes</p>
+        <h2 style="text-align:center;margin-inline:auto">Every hand has something to say.</h2>
+        <p class="video-intro">SignBridge is the friend in your pocket that helps hands and voices understand each other. Sign to your camera and watch it become words. Type or speak, and watch it turn back into sign. Press play to see how one app can turn a silent moment into a conversation.</p>
 
+        <div class="laptop">
+          <div class="laptop-screen">
         <div class="video-frame">
-          <!-- Files must be in the same folder as this page: signbridge_video.mp4 and poster.jpg -->
+          <!-- Files must be in the same folder as this page: signbridge_video.mp4 and poster.png -->
           <video controls preload="metadata" playsinline poster="poster.png" aria-label="SignBridge introduction video">
-            <source src="signbridge_video.mp4" type="video/mp4" />
+            <source src="signbridge_video.mp4#t=0.001" type="video/mp4" />
             Your browser can’t play this video. <a href="https://youtu.be/IgUdUgcoZ5Q">Watch it on YouTube</a>.
           </video>
           <button class="video-play" type="button" aria-label="Play SignBridge introduction video">
@@ -668,8 +750,14 @@
             </span>
           </button>
         </div>
+          </div>
+          <div class="laptop-base" aria-hidden="true"></div>
+        </div>
 
         <p class="video-alt"><a href="https://youtu.be/IgUdUgcoZ5Q" target="_blank" rel="noopener">Can’t play it here? Watch on YouTube</a></p>
+      </div>
+      <div class="wave wave-bottom" aria-hidden="true">
+        <svg viewBox="0 0 1440 80" preserveAspectRatio="none"><path d="M0 80H1440V52C1190 8 930 74 690 44C450 14 220 70 0 30Z" fill="#4573b7" /></svg>
       </div>
     </section>
 
@@ -982,7 +1070,7 @@
     }), { threshold: .4 }).observe(pc);
 
     /* ---------- fade + slide in on scroll (cards staggered) ---------- */
-    const items = $$('.eyebrow, section:not(.cta-section) h2, .feature-card, .step, .who-card, .progress-card, .learn p.body, .levels, .cta, .video-intro, .video-frame');
+    const items = $$('.eyebrow, section:not(.cta-section) h2, .feature-card, .step, .who-card, .progress-card, .learn p.body, .levels, .cta, .video-intro');
     items.forEach(el => el.classList.add('reveal'));
     $$('.card-grid-2, .card-grid-3, .steps').forEach(g => [...g.children].forEach((el, i) => { el.dataset.d = i * 110; }));
     const revealIO = new IntersectionObserver((es, o) => es.forEach(e => {
@@ -995,6 +1083,23 @@
       setTimeout(() => { el.classList.remove('reveal', 'in'); el.style.transitionDelay = ''; }, d + 900);
     }), { threshold: .15, rootMargin: '0px 0px -6% 0px' });
     items.forEach(el => revealIO.observe(el));
+
+    /* ---------- laptop zooms in as you scroll to it ---------- */
+    const lap = $('.laptop');
+    if (lap) {
+      let ticking = false;
+      const zoom = () => {
+        const r = lap.getBoundingClientRect(), vh = innerHeight;
+        const start = vh * 0.98, end = vh * 0.3;
+        const k = Math.max(0, Math.min(1, (start - r.top) / (start - end)));
+        lap.style.setProperty('--zs', (0.86 + 0.14 * k).toFixed(3));
+        lap.style.setProperty('--zo', (0.5 + 0.5 * k).toFixed(3));
+        ticking = false;
+      };
+      addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(zoom); } }, { passive: true });
+      addEventListener('resize', zoom);
+      zoom();
+    }
 
     /* ---------- phone tilts toward the mouse ---------- */
     if (canHover) {
