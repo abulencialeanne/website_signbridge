@@ -618,14 +618,35 @@
        APP SCREENSHOTS, ASL DECORATIONS, BACKGROUND SHAPES
        ===================================================== */
 
-    /* ---- 1. phone screenshots (fanned on desktop, swipeable on phones) ---- */
+    /* ---- 1. app screens: a stack of phones, tap (or swipe) for the next one ---- */
     .screens { background: linear-gradient(180deg, #f3fbfe 0%, #e2f4fb 100%); }
-    .screens-intro { text-align: center; max-width: 34em; margin: -12px auto 48px; color: var(--muted); }
-    .shots { display: flex; justify-content: center; align-items: flex-end; padding: 10px 0 20px; }
-    .shot { margin: 0; text-align: center; position: relative; transition: transform .45s cubic-bezier(.2, .8, .2, 1); }
-    .shot + .shot { margin-left: -46px; }
+    .screens-intro { text-align: center; max-width: 34em; margin: -12px auto 36px; color: var(--muted); }
+    .stack-wrap { max-width: 760px; margin: 0 auto; }
+
+    .story-bar { display: flex; gap: 5px; max-width: 440px; margin: 0 auto 14px; }
+    .seg { flex: 1; height: 16px; border: 0; background: none; padding: 0; cursor: pointer; position: relative; }
+    .seg::before, .seg::after { content: ""; position: absolute; left: 0; top: 6px; height: 4px; border-radius: 4px; }
+    .seg::before { right: 0; background: rgba(69, 115, 183, .25); }
+    .seg::after { width: 0; background: var(--brand-blue); transition: width .4s ease; }
+    .seg.done::after { width: 100%; background: rgba(69, 115, 183, .55); }
+    .seg.on::after { width: 100%; }
+
+    .stack {
+      --cw: 240px; --spread: 165px;
+      position: relative; height: calc(var(--cw) * 2.112 + 40px); margin: 0 auto; cursor: pointer;
+      touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+    }
+    .stack:focus-visible { outline: 3px solid var(--btn-navy); outline-offset: 6px; border-radius: 28px; }
+    .scard {
+      position: absolute; left: 50%; top: 20px; width: var(--cw); margin: 0 0 0 calc(var(--cw) / -2);
+      transform-origin: 50% 100%;
+      transform: translateX(calc(var(--d, 0) * var(--spread))) rotate(calc(var(--d, 0) * 4deg)) scale(calc(1 - var(--ad, 0) * .08));
+      transition: transform .55s cubic-bezier(.2, .8, .2, 1), opacity .4s ease;
+    }
+    .scard.hide { opacity: 0; pointer-events: none; }
+
     .shot-screen {
-      position: relative; width: 230px; aspect-ratio: 9 / 19; overflow: hidden;
+      position: relative; width: 100%; aspect-ratio: 9 / 19; overflow: hidden;
       border: 7px solid #0d0d12; border-radius: 34px;
       background: linear-gradient(160deg, #a8e6f7, #4573b7);
       box-shadow: 0 24px 44px rgba(30, 70, 110, .3);
@@ -634,26 +655,35 @@
       content: ""; position: absolute; top: 7px; left: 50%; width: 54px; height: 6px; margin-left: -27px;
       border-radius: 6px; background: #0d0d12; z-index: 2;
     }
+    .shot-screen::after { content: ""; position: absolute; inset: 0; background: rgba(10, 25, 60, calc(var(--ad, 0) * .14)); pointer-events: none; z-index: 1; }
     .shot-screen img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .shot .ph { display: none; position: absolute; inset: 0; place-content: center; gap: 6px; text-align: center; color: #fff; padding: 14px; }
-    .shot .missing .ph { display: grid; }
-    .shot .ph b { font-size: 1.1rem; }
-    .shot .ph small { font-size: .7rem; opacity: .85; word-break: break-all; }
-    .shot figcaption { margin-top: 16px; font-weight: 600; font-size: .95rem; color: #1d5a82; }
-    .shot-l { transform: rotate(-7deg) translateY(18px); }
-    .shot-r { transform: rotate(7deg) translateY(18px); }
-    .shot-c { z-index: 2; transform: translateY(-6px) scale(1.06); }
-    .shot:hover { z-index: 3; transform: translateY(-14px) rotate(0deg) scale(1.05); }
+    .shot-screen .ph { display: none; position: absolute; inset: 0; place-content: center; gap: 6px; text-align: center; color: #fff; padding: 14px; }
+    .shot-screen.missing .ph { display: grid; }
+    .ph b { font-size: 1.1rem; }
+    .ph small { font-size: .7rem; opacity: .85; word-break: break-all; }
+
+    .stack-info { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 18px; }
+    .stack-caption { text-align: center; max-width: 360px; min-height: 92px; }
+    .stack-caption b { display: block; font-size: 1.15rem; color: #14527a; }
+    .stack-caption span { display: block; color: var(--muted); font-size: .95rem; margin-top: 2px; }
+    .stack-caption small { display: block; margin-top: 6px; color: #1d5a82; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .stack-arrow {
+      flex: none; width: 44px; height: 44px; border-radius: 50%; border: 0; cursor: pointer; background: #fff; color: var(--brand-blue);
+      display: grid; place-items: center; box-shadow: 0 6px 16px rgba(40, 90, 130, .2);
+      transition: transform .2s ease, background .2s ease, color .2s ease;
+    }
+    .stack-arrow svg { width: 20px; height: 20px; }
+    .stack-arrow:hover { transform: scale(1.1); background: var(--brand-blue); color: #fff; }
+    .stack-hint { text-align: center; font-size: .85rem; color: #1d5a82; margin: 4px 0 0; }
 
     @media (max-width: 820px) {
-      .shots {
-        justify-content: flex-start; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory;
-        padding: 10px 16px 28px; margin: 0 -16px; -webkit-overflow-scrolling: touch;
-      }
-      .shots .shot, .shots .shot:hover { transform: none; margin-left: 0; flex: none; scroll-snap-align: center; }
-      .shot-c { order: -1; }
-      .shot-screen { width: min(64vw, 250px); }
+      /* phone view: one phone in front, the next ones peek out behind it. Tap = next. */
+      .stack { --cw: min(62vw, 240px); --spread: 40px; }
+      .scard.is-prev { opacity: 0; pointer-events: none; transform: translateX(-80%) rotate(-10deg) scale(.9); }
+      .stack-info { gap: 10px; }
+      .stack-arrow { width: 38px; height: 38px; }
     }
+    @media (prefers-reduced-motion: reduce) { .scard, .seg::after { transition: none; } }
 
     /* ---- 2. floating ASL hands + letter chips ---- */
     .hero, .community { position: relative; overflow: hidden; }
@@ -924,30 +954,89 @@
       <div class="container">
         <p class="eyebrow" style="text-align:center">A look inside</p>
         <h2 style="text-align:center;margin-inline:auto">Made for real conversations.</h2>
-        <p class="screens-intro">Sign to your camera, type a reply, or open a lesson. Everything is just a tap away.</p>
+        <p class="screens-intro">Tap the phone to flip through the app: translation, speech, lessons, favorites and your progress.</p>
 
-        <div class="shots">
-        <figure class="shot shot-l">
-          <div class="shot-screen">
-            <img src="screen-text-to-asl.png" alt="SignBridge Text to ASL screen" loading="lazy" onerror="this.parentElement.classList.add('missing');this.remove()" />
-            <span class="ph"><b>Text to ASL</b><small>screen-text-to-asl.png</small></span>
+        <div class="stack-wrap">
+          <!-- Screenshots: save each image in the same folder as index.html with the file names shown on the placeholder -->
+          <div class="story-bar">
+          <button type="button" class="seg" aria-label="Show screen 1: ASL to Text"></button>
+          <button type="button" class="seg" aria-label="Show screen 2: Text to ASL"></button>
+          <button type="button" class="seg" aria-label="Show screen 3: Speech to Text"></button>
+          <button type="button" class="seg" aria-label="Show screen 4: Text to Speech"></button>
+          <button type="button" class="seg" aria-label="Show screen 5: ASL Letters"></button>
+          <button type="button" class="seg" aria-label="Show screen 6: ASL Numbers"></button>
+          <button type="button" class="seg" aria-label="Show screen 7: Video Lessons"></button>
+          <button type="button" class="seg" aria-label="Show screen 8: My Favorites"></button>
+          <button type="button" class="seg" aria-label="Show screen 9: My Progress"></button>
           </div>
-          <figcaption>Text to ASL</figcaption>
-        </figure>
-        <figure class="shot shot-c">
-          <div class="shot-screen">
-            <img src="screen-asl-to-text.png" alt="SignBridge ASL to Text screen" loading="lazy" onerror="this.parentElement.classList.add('missing');this.remove()" />
-            <span class="ph"><b>ASL to Text</b><small>screen-asl-to-text.png</small></span>
+
+          <div class="stack" tabindex="0" role="group" aria-roledescription="carousel" aria-label="SignBridge app screens">
+          <figure class="scard" data-title="ASL to Text" data-text="Point your camera at a signer and read their words as they sign.">
+            <div class="shot-screen">
+              <img src="screen-asl-to-text.png" alt="SignBridge ASL to Text screen" loading="lazy" decoding="async" onerror="this.parentElement.classList.add('missing');this.remove()" />
+              <span class="ph"><b>ASL to Text</b><small>screen-asl-to-text.png</small></span>
+            </div>
+          </figure>
+          <figure class="scard" data-title="Text to ASL" data-text="Type a reply and watch each word play as an ASL sign video.">
+            <div class="shot-screen">
+              <img src="screen-text-to-asl.png" alt="SignBridge Text to ASL screen" loading="lazy" decoding="async" onerror="this.parentElement.classList.add('missing');this.remove()" />
+              <span class="ph"><b>Text to ASL</b><small>screen-text-to-asl.png</small></span>
+            </div>
+          </figure>
+          <figure class="scard" data-title="Speech to Text" data-text="Speak in English or Filipino and see your words appear as text.">
+            <div class="shot-screen">
+              <img src="screen-speech-to-text.png" alt="SignBridge Speech to Text screen" loading="lazy" decoding="async" onerror="this.parentElement.classList.add('missing');this.remove()" />
+              <span class="ph"><b>Speech to Text</b><small>screen-speech-to-text.png</small></span>
+            </div>
+          </figure>
+          <figure class="scard" data-title="Text to Speech" data-text="Type a message and SignBridge says it out loud for you.">
+            <div class="shot-screen">
+              <img src="screen-text-to-speech.png" alt="SignBridge Text to Speech screen" loading="lazy" decoding="async" onerror="this.parentElement.classList.add('missing');this.remove()" />
+              <span class="ph"><b>Text to Speech</b><small>screen-text-to-speech.png</small></span>
+            </div>
+          </figure>
+          <figure class="scard" data-title="ASL Letters" data-text="Learn the ASL alphabet, even when you are offline.">
+            <div class="shot-screen">
+              <img src="screen-asl-letters.png" alt="SignBridge ASL Letters screen" loading="lazy" decoding="async" onerror="this.parentElement.classList.add('missing');this.remove()" />
+              <span class="ph"><b>ASL Letters</b><small>screen-asl-letters.png</small></span>
+            </div>
+          </figure>
+          <figure class="scard" data-title="ASL Numbers" data-text="Practice signing numbers with short video lessons.">
+            <div class="shot-screen">
+              <img src="screen-asl-numbers.png" alt="SignBridge ASL Numbers screen" loading="lazy" decoding="async" onerror="this.parentElement.classList.add('missing');this.remove()" />
+              <span class="ph"><b>ASL Numbers</b><small>screen-asl-numbers.png</small></span>
+            </div>
+          </figure>
+          <figure class="scard" data-title="Video Lessons" data-text="Self-paced lessons for families, friends and learners.">
+            <div class="shot-screen">
+              <img src="screen-lessons.png" alt="SignBridge Video Lessons screen" loading="lazy" decoding="async" onerror="this.parentElement.classList.add('missing');this.remove()" />
+              <span class="ph"><b>Video Lessons</b><small>screen-lessons.png</small></span>
+            </div>
+          </figure>
+          <figure class="scard" data-title="My Favorites" data-text="Save the signs you want to come back to and practice.">
+            <div class="shot-screen">
+              <img src="screen-favorites.png" alt="SignBridge My Favorites screen" loading="lazy" decoding="async" onerror="this.parentElement.classList.add('missing');this.remove()" />
+              <span class="ph"><b>My Favorites</b><small>screen-favorites.png</small></span>
+            </div>
+          </figure>
+          <figure class="scard" data-title="My Progress" data-text="See how far you have come, from Beginner to Fluent.">
+            <div class="shot-screen">
+              <img src="screen-progress.png" alt="SignBridge My Progress screen" loading="lazy" decoding="async" onerror="this.parentElement.classList.add('missing');this.remove()" />
+              <span class="ph"><b>My Progress</b><small>screen-progress.png</small></span>
+            </div>
+          </figure>
           </div>
-          <figcaption>ASL to Text</figcaption>
-        </figure>
-        <figure class="shot shot-r">
-          <div class="shot-screen">
-            <img src="screen-lessons.png" alt="SignBridge video lessons screen" loading="lazy" onerror="this.parentElement.classList.add('missing');this.remove()" />
-            <span class="ph"><b>Video lessons</b><small>screen-lessons.png</small></span>
+
+          <div class="stack-info">
+            <button type="button" class="stack-arrow prev" aria-label="Previous screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+            <div class="stack-caption" aria-live="polite">
+              <b class="cap-title"></b>
+              <span class="cap-text"></span>
+              <small class="cap-count"></small>
+            </div>
+            <button type="button" class="stack-arrow next" aria-label="Next screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
           </div>
-          <figcaption>Video lessons</figcaption>
-        </figure>
+          <p class="stack-hint">Tap or click the phone to see the next screen</p>
         </div>
       </div>
     </section>
@@ -1171,6 +1260,53 @@
       }), { threshold: [0, 0.25, 0.5] }).observe(vframe);
     }
 
+    /* ---------- app screens: tap the phone for the next screenshot ---------- */
+    const stack = $('.stack');
+    if (stack) {
+      const cards = $$('.scard', stack), n = cards.length, segs = $$('.seg');
+      const capT = $('.cap-title'), capX = $('.cap-text'), capC = $('.cap-count');
+      let cur = 0, startX = null, swiped = false;
+      const wrapIdx = i => ((i % n) + n) % n;
+      const offset = i => { let d = i - cur; if (d > n / 2) d -= n; if (d < -n / 2) d += n; return d; };
+      const render = () => {
+        cards.forEach((c, i) => {
+          const d = offset(i), ad = Math.abs(d);
+          c.style.setProperty('--d', d);
+          c.style.setProperty('--ad', ad);
+          c.style.zIndex = 20 - ad;
+          c.classList.toggle('is-prev', d < 0);
+          c.classList.toggle('hide', ad > 2);
+          c.setAttribute('aria-hidden', d === 0 ? 'false' : 'true');
+        });
+        segs.forEach((sg, i) => { sg.classList.toggle('done', i < cur); sg.classList.toggle('on', i === cur); });
+        capT.textContent = cards[cur].dataset.title;
+        capX.textContent = cards[cur].dataset.text;
+        capC.textContent = (cur + 1) + ' / ' + n;
+      };
+      const go = i => { cur = wrapIdx(i); render(); };
+
+      cards.forEach((c, i) => c.addEventListener('click', () => {
+        if (swiped) return;
+        go(offset(i) === 0 ? cur + 1 : i);   // front card -> next, side card -> jump to it
+      }));
+      segs.forEach((sg, i) => sg.addEventListener('click', () => go(i)));
+      $('.stack-arrow.next').addEventListener('click', () => go(cur + 1));
+      $('.stack-arrow.prev').addEventListener('click', () => go(cur - 1));
+      stack.addEventListener('keydown', e => {
+        if (e.key === 'ArrowRight') { go(cur + 1); e.preventDefault(); }
+        else if (e.key === 'ArrowLeft') { go(cur - 1); e.preventDefault(); }
+      });
+      // swipe left / right
+      stack.addEventListener('pointerdown', e => { startX = e.clientX; swiped = false; });
+      stack.addEventListener('pointerup', e => {
+        if (startX === null) return;
+        const dx = e.clientX - startX; startX = null;
+        if (Math.abs(dx) > 40) { swiped = true; go(cur + (dx < 0 ? 1 : -1)); setTimeout(() => { swiped = false; }, 60); }
+      });
+      stack.addEventListener('pointercancel', () => { startX = null; });
+      render();
+    }
+
     if (reduce) return; // everything below is motion
 
     /* ---------- count-up numbers ---------- */
@@ -1215,7 +1351,7 @@
     }), { threshold: .4 }).observe(pc);
 
     /* ---------- fade + slide in on scroll (cards staggered) ---------- */
-    const items = $$('.eyebrow, section:not(.cta-section) h2, .feature-card, .step, .who-card, .progress-card, .learn p.body, .levels, .cta, .video-intro, .shots');
+    const items = $$('.eyebrow, section:not(.cta-section) h2, .feature-card, .step, .who-card, .progress-card, .learn p.body, .levels, .cta, .video-intro, .stack-wrap');
     items.forEach(el => el.classList.add('reveal'));
     $$('.card-grid-2, .card-grid-3, .steps').forEach(g => [...g.children].forEach((el, i) => { el.dataset.d = i * 110; }));
     const revealIO = new IntersectionObserver((es, o) => es.forEach(e => {
